@@ -12,5 +12,6 @@ RUN make ${TARGETOS}-${TARGETARCH}
 FROM alpine:latest AS runner
 WORKDIR /
 COPY --from=builder /go/src/app/app .
+RUN apk add -u file
 
 ENTRYPOINT ["file", "/app"]

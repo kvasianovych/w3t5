@@ -30,22 +30,27 @@ windows-arm64:
 	$(MAKE) build TARGETOS=windows TARGETARCH=arm64
 
 image:
-	docker build -t $(REGISTRY)/$(APP):$(VERSION)-$(TARGETARCH) --platform $(PLATFORM) --build-arg TARGETARCH=$(TARGETARCH) --build-arg TARGETOS=$(TARGETOS) .
+	BUILD_KIT=0 docker build -t $(REGISTRY)/$(APP):$(VERSION)-$(TARGETOS)-$(TARGETARCH) --build-arg TARGETARCH=$(TARGETARCH) --build-arg TARGETOS=$(TARGETOS) .
 
 image-linux-amd64:
-	$(MAKE) image TARGETARCH=amd64 TARGETOS="linux" PLATFORM=$(TARGETOS)/$(TARGETARCH)
+	$(MAKE) image TARGETARCH=amd64 TARGETOS=linux
 
 image-linux-arm64:
-	$(MAKE) image TARGETARCH=arm64 TARGETOS="linux" PLATFORM=$(TARGETOS)/$(TARGETARCH)
+	$(MAKE) image TARGETARCH=arm64 TARGETOS=linux
 
 image-macos:
-	$(MAKE) image TARGETARCH=arm64 TARGETOS="linux" PLATFORM=$(TARGETOS)/$(TARGETARCH)
+	$(MAKE) image TARGETARCH=arm64 TARGETOS=linux
 
-windows-amd64:
-	$(MAKE) image TARGETARCH=amd64 TARGETOS="windows" PLATFORM=$(TARGETOS)/$(TARGETARCH)
+image-windows-amd64:
+	$(MAKE) image TARGETARCH=amd64 TARGETOS=windows
 
-windows-arm64:
-	$(MAKE) image TARGETARCH=arm64 TARGETOS="windows" PLATFORM=$(TARGETOS)/$(TARGETARCH)
+image-windows-arm64:
+	$(MAKE) image TARGETARCH=arm64 TARGETOS=windows
 
 clean:
 	rm app
+
+clean-image:
+	@for I in $$(docker images --format "{{.Repository}}:{{.Tag}}" | grep $(REGISTRY)/$(APP)); do \
+		docker rmi $$I; \
+	done
