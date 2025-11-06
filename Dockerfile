@@ -2,5 +2,15 @@
 
 FROM quay.io/projectquay/golang:1.25 AS builder
 
-ARG TARGETPLATFORM
-ARG BUILDPLATFORM
+ARG TARGETOS
+ARG TARGETARCH
+
+WORKDIR /go/src/app
+COPY . .
+RUN make ${TARGETOS}-${TARGETARCH}
+
+FROM alpine:latest AS runner
+WORKDIR /
+COPY --from=builder /go/src/app/app .
+
+ENTRYPOINT ["file", "/app"]
